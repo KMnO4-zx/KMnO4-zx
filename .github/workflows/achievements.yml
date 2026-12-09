@@ -20,8 +20,7 @@ jobs:
       - name: checkout
         uses: actions/checkout@v4
         with:
-          # PAT (same as snake.yml) so the push triggers a GitHub Pages rebuild;
-          # falls back to the built-in token if the secret is not set.
+          # Use the shared token when available for the badge update push.
           token: ${{ secrets.TOKEN || github.token }}
 
       - name: set up python
