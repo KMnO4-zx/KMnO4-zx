@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // Clear the saved section before the browser lays out its anchor on reload.
+    history.scrollRestoration = "manual";
+    if (location.hash && performance.getEntriesByType("navigation")[0]?.type === "reload") {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+  </script>
   <title>KMnO4-zx — Open-source Developer & Researcher</title>
   <meta name="description" content="KMnO4-zx — open-source developer and researcher working on Agent RL, LLM post-training, and AI agents.">
   <link rel="canonical" href="https://kmno4.me/">
@@ -22,33 +29,93 @@
   <link href="https://api.fontshare.com/v2/css?f[]=sentient@400,401,500,700,701&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/wght-italic.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.css" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="styles.css?v=29">
+  <link rel="stylesheet" href="rollout.css?v=11">
 </head>
-<body>
+<body id="top">
   <div class="spotlight" aria-hidden="true"></div>
   <div class="ascii-ocean" aria-hidden="true">
     <canvas id="asciiWhale"></canvas>
-    <p class="xmas-caption mono">ASCII CHRISTMAS<span class="xmas-stats" id="xmasStats">rotation 0.00° + lights: 0</span></p>
   </div>
 
-  <div class="layout">
-    <!-- ============ Left fixed sidebar ============ -->
-    <header class="sidebar">
-      <div class="sidebar-top">
-        <div class="eyebrow-row">
-          <p class="eyebrow mono">github.com/KMnO4-zx</p>
-          <div class="eyebrow-controls">
-            <button class="scene-toggle mono" type="button" aria-pressed="false">🎄 xmas</button>
-            <div class="lang-toggle mono" role="group" aria-label="Language / 语言">
-              <button class="lang-btn active" data-lang="en" type="button">EN</button><span class="lang-sep">/</span><button class="lang-btn" data-lang="zh" type="button">中文</button>
+  <header class="masthead">
+    <div class="page-shell mast-inner">
+      <a href="#top" class="site-signature" aria-label="KMnO4-zx">
+        <img src="image/avatar.jpg" alt="" width="36" height="36">
+        <span>KMnO4-zx</span>
+      </a>
+      <nav class="mast-nav" aria-label="Sections">
+        <a class="nav-link" href="#about" data-i18n="nav.about">About</a>
+        <a class="nav-link" href="#experience" data-i18n="nav.experience">Experience</a>
+        <a class="nav-link" href="#projects" data-i18n="nav.projects">Projects</a>
+        <a class="nav-link" href="#notes" data-i18n="nav.notes">Notes</a>
+      </nav>
+      <div class="eyebrow-controls">
+        <button class="scene-toggle mono" type="button" aria-pressed="false">🎄 xmas</button>
+        <div class="lang-toggle mono" role="group" aria-label="Language / 语言">
+          <button class="lang-btn active" data-lang="en" type="button">EN</button><span class="lang-sep">/</span><button class="lang-btn" data-lang="zh" type="button">中文</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="rollouts" class="about-studio" aria-labelledby="about-title">
+      <div class="page-shell">
+        <div class="about-heading">
+          <div>
+            <p class="byline"><span lang="zh-CN">不要葱姜蒜</span><span class="byline-rule"></span><span class="mono">Agentic RL</span></p>
+            <h1 id="about-title" data-i18n="hero.title">About <em>me.</em></h1>
+          </div>
+          <div class="studio-actions" hidden>
+            <p class="studio-guide" data-i18n="hero.guide">Every day is a real-world rollout, and what I learn today shapes what I try tomorrow — that’s my kind of <em>On-Policy Reinforcement Learning</em>.</p>
+            <div class="transport">
+              <button type="button" class="play-toggle"></button>
+              <button type="button" class="resample"><span aria-hidden="true">↻</span><span data-i18n="hero.sample">Resample</span></button>
             </div>
           </div>
         </div>
-        <div class="identity">
-          <img class="avatar" src="image/avatar.jpg" alt="不要葱姜蒜 的猫猫头像" width="100" height="100">
-          <h1 class="name">不要葱姜蒜</h1>
+        <div class="parallel-watch" hidden role="group"></div>
+        <div id="text-studio" class="text-studio">
+          <div class="paragraphs">
+            <article class="stream-lane"><h2>Research</h2><p>I'm an open-source developer and researcher focused on Agentic RL, LLM post-training, and AI agents.</p></article>
+            <article class="stream-lane"><h2>Current work</h2><p>I'm a PhD student at Xidian University and a researcher at Emotion Machine Lab, where I also work with developers and the open-source community.</p></article>
+            <article class="stream-lane"><h2>Open source</h2><p>Projects I build and maintain have earned 100,000+ GitHub stars in total, including <a href="https://github.com/datawhalechina/happy-llm">Happy-LLM</a>, <a href="https://github.com/datawhalechina/self-llm">self-llm</a>, and <a href="https://github.com/datawhalechina/agentic-rl-lab">agentic-rl-lab</a>.</p></article>
+            <article class="stream-lane"><h2>Earlier work</h2><p>I was a research assistant at Westlake University’s AGI Lab and at Yunqi Academy of Engineering. My first-author paper <a href="https://aclanthology.org/2026.findings-acl.983/">Hard to Read, Easy to Jailbreak</a> appeared in Findings of ACL 2026.</p></article>
+          </div>
+          <aside class="analysis-rail" hidden>
+            <div class="policy-graphic">
+              <div class="policy-origin" title="Local simulation of a shared LLM policy" data-i18n-title="hero.sampler">
+                <span class="policy-symbol" aria-hidden="true">π<sub>θ</sub></span>
+                <span class="policy-name mono">LLM Policy</span>
+              </div>
+              <div class="policy-charts"></div>
+            </div>
+            <div class="inspect-nav">
+              <span class="inspect-state mono"></span>
+              <div>
+                <button type="button" class="previous-token"><span aria-hidden="true">←</span></button>
+                <button type="button" class="next-token"><span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+            <div class="reward-pane">
+              <div class="reward-head">
+                <h3 data-i18n="hero.reward">Reward</h3>
+                <span class="reward-caption"></span>
+                <div class="reward-mean"><span data-i18n="hero.mean">Batch mean</span> <output class="reward-total mono">—</output></div>
+              </div>
+              <div class="reward-detail"></div>
+            </div>
+          </aside>
+          <svg class="sample-thread" aria-hidden="true"></svg>
         </div>
+      </div>
+    </section>
+    <div class="page-shell layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <h2 class="name">不要葱姜蒜</h2>
         <p class="role" data-i18n="role">Open-source Developer <span class="amp">&</span> Researcher</p>
         <p class="tagline" data-i18n="tagline">I study how LLM agents learn to act — Agent RL, post-training, and agentic systems. Along the way I build open-source things that people actually use.</p>
         <p class="motto-line" data-i18n="motto">靡不有初，鲜克有终。</p>
@@ -88,14 +155,7 @@
           <span class="views-sep">·</span>
           <span id="busuanzi_container_site_uv"><span id="busuanzi_value_site_uv">25</span><span class="en-only"> visitors</span><span class="zh-only"> 位访客</span></span>
         </p>
-        <nav class="nav" aria-label="Sections">
-          <ul>
-            <li><a href="#about" class="nav-link active"><span class="nav-num mono">01</span><span class="nav-line"></span><span class="nav-text" data-i18n="nav.about">About</span></a></li>
-            <li><a href="#experience" class="nav-link"><span class="nav-num mono">02</span><span class="nav-line"></span><span class="nav-text" data-i18n="nav.experience">Experience</span></a></li>
-            <li><a href="#projects" class="nav-link"><span class="nav-num mono">03</span><span class="nav-line"></span><span class="nav-text" data-i18n="nav.projects">Projects</span></a></li>
-            <li><a href="#notes" class="nav-link"><span class="nav-num mono">04</span><span class="nav-line"></span><span class="nav-text" data-i18n="nav.notes">Notes</span></a></li>
-          </ul>
-        </nav>
+
       </div>
       <div class="sidebar-bottom">
         <ul class="social" aria-label="Social links">
@@ -121,20 +181,28 @@
           </li>
         </ul>
       </div>
-    </header>
+    </aside>
 
-    <!-- ============ Right scrolling content ============ -->
-    <main class="content">
+    <div class="content">
 
-      <section id="about" class="section reveal">
+      <section id="about" class="section reveal" aria-labelledby="bio-title">
         <div class="sec-head">
           <span class="sec-num mono">01.</span>
-          <h2 data-i18n="nav.about">About</h2>
+          <h2 id="bio-title" data-i18n="about.title">About Me</h2>
           <span class="sec-line"></span>
         </div>
         <div class="about-body">
           <p data-i18n="about.p1">I'm an open-source developer and researcher focused on <strong>Agent RL</strong>, <strong>LLM post-training</strong>, and <strong>AI agents</strong>. Projects I build and maintain have earned <strong>100,000+ GitHub stars</strong> in total — including <a href="https://github.com/datawhalechina/happy-llm" target="_blank" rel="noopener">Happy-LLM</a>, <a href="https://github.com/datawhalechina/self-llm" target="_blank" rel="noopener">self-llm</a>, and <a href="https://github.com/datawhalechina/agentic-rl-lab" target="_blank" rel="noopener">agentic-rl-lab</a>.</p>
           <p data-i18n="about.p2">Currently I'm a PhD student at <strong>Xidian University</strong> and a researcher at <strong>Emotion Machine Lab</strong>, where I also work across developer growth and the open-source community. Previously I was a research assistant at <strong>Westlake University, AGI Lab</strong> — where my first-author paper <a href="https://aclanthology.org/2026.findings-acl.983/" target="_blank" rel="noopener"><em>Hard to Read, Easy to Jailbreak</em></a> was published at <strong>Findings of ACL 2026</strong> — and at <strong>Yunqi Academy of Engineering</strong>.</p>
+        </div>
+      </section>
+
+      <section class="section community-section reveal" aria-labelledby="community-title">
+        <div class="sec-head">
+          <h2 id="community-title" data-i18n="hero.community">Research &amp; community</h2>
+          <span class="sec-line"></span>
+        </div>
+        <div class="about-body">
           <ul class="chips" aria-label="Research interests">
             <li class="chip mono" data-i18n="chip.1">Agentic RL</li>
             <li class="chip mono" data-i18n="chip.2">LLM Post-training</li>
@@ -298,13 +366,18 @@
 
       <footer class="footer">
         <p class="mono" data-i18n="footer">Designed &amp; built by KMnO4-zx · plain HTML/CSS/JS, no frameworks</p>
+        <p class="xmas-caption mono" aria-hidden="true">ASCII CHRISTMAS<span class="xmas-stats" id="xmasStats">rotation 0.00° + lights: 0</span></p>
       </footer>
       <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
-    </main>
-  </div>
+    </div>
+    </div>
+  </main>
 
   <script src="ascii-whale.js?v=8"></script>
   <script src="ascii-xmas.js?v=15"></script>
-  <script src="main.js?v=29"></script>
+  <script src="main.js?v=40"></script>
+  <script src="rollout-model.js?v=5"></script>
+  <script src="rollout-chart.js?v=5"></script>
+  <script src="rollout-hero.js?v=9"></script>
 </body>
 </html>

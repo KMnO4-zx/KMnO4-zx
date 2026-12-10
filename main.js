@@ -5,26 +5,24 @@
 (() => {
   "use strict";
 
-  // 刷新一律回顶部：接管浏览器的滚动位置恢复，避免恢复位置逐次累积偏移
-  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  window.addEventListener("load", () => {
-    if (location.hash) {
-      const t = document.querySelector(location.hash);
-      if (t) { t.scrollIntoView(); return; }
-    }
-    window.scrollTo(0, 0);
-  });
-
   /* ---------- 0. i18n ---------- */
 
   // 文案字典：改文案就改这里（en = 默认，zh = 中文）
   const I18N = {
     en: {
+      "hero.title": "About <em>me.</em>",
+      "hero.guide": "Every day is a real-world rollout, and what I learn today shapes what I try tomorrow — that’s my kind of <em>On-Policy Reinforcement Learning</em>.",
+      "hero.sample": "Resample",
+      "hero.sampler": "Local simulation of a shared LLM policy",
+      "hero.reward": "Reward",
+      "hero.mean": "Batch mean",
+      "hero.community": "Research &amp; community",
       "doc.title": "KMnO4-zx — Open-source Developer & Researcher",
       "motto": "靡不有初，鲜克有终。",
       "role": `Open-source Developer <span class="amp">&</span> Researcher`,
       "tagline": `I study how LLM agents learn to act — Agent RL, post-training, and agentic systems. Along the way I build open-source things that people actually use.`,
       "nav.about": "About", "nav.experience": "Experience", "nav.projects": "Projects", "nav.notes": "Notes",
+      "about.title": "About Me",
       "about.p1": `I'm an open-source developer and researcher focused on <strong>Agent RL</strong>, <strong>LLM post-training</strong>, and <strong>AI agents</strong>. Projects I build and maintain have earned <strong>100,000+ GitHub stars</strong> in total — including <a href="https://github.com/datawhalechina/happy-llm" target="_blank" rel="noopener">Happy-LLM</a>, <a href="https://github.com/datawhalechina/self-llm" target="_blank" rel="noopener">self-llm</a>, and <a href="https://github.com/datawhalechina/agentic-rl-lab" target="_blank" rel="noopener">agentic-rl-lab</a>.`,
       "about.p2": `Currently I'm a PhD student at <strong>Xidian University</strong> and a researcher at <strong>Emotion Machine Lab</strong>, where I also work across developer growth and the open-source community. Previously I was a research assistant at <strong>Westlake University, AGI Lab</strong> — where my first-author paper <a href="https://aclanthology.org/2026.findings-acl.983/" target="_blank" rel="noopener"><em>Hard to Read, Easy to Jailbreak</em></a> was published at <strong>Findings of ACL 2026</strong> — and at <strong>Yunqi Academy of Engineering</strong>.`,
       "chip.1": "Agentic RL", "chip.2": "LLM Post-training", "chip.3": "AI Agents", "chip.4": "Multimodal Safety",
@@ -65,11 +63,19 @@
       // achievements:i18n:end
     },
     zh: {
+      "hero.title": "关于<em>我。</em>",
+      "hero.guide": "每天在真实世界里跑一次 rollout，用今天的反馈调整明天的走法——这就是我的 <em>On-Policy Reinforcement Learning</em>。",
+      "hero.sample": "重新采样",
+      "hero.sampler": "四条 rollout 共用的 LLM 策略，在浏览器本地模拟采样",
+      "hero.reward": "奖励",
+      "hero.mean": "平均奖励",
+      "hero.community": "研究与社区",
       "doc.title": "KMnO4-zx — 开源开发者与研究者",
       "motto": "靡不有初，鲜克有终。",
       "role": `开源开发者 <span class="amp">&</span> 研究者`,
       "tagline": `我研究 LLM Agent 如何学会「做事」——Agent RL、后训练与智能体系统。平时也写一些真正有人用的开源项目。`,
       "nav.about": "关于", "nav.experience": "经历", "nav.projects": "项目", "nav.notes": "便签",
+      "about.title": "关于我",
       "about.p1": `我是一名开源开发者与研究者，专注于 <strong>Agent RL</strong>、<strong>LLM 后训练</strong>与 <strong>AI 智能体</strong>。我创建和维护的开源项目累计获得 <strong>100,000+ GitHub stars</strong>，包括 <a href="https://github.com/datawhalechina/happy-llm" target="_blank" rel="noopener">Happy-LLM</a>、<a href="https://github.com/datawhalechina/self-llm" target="_blank" rel="noopener">self-llm</a> 与 <a href="https://github.com/datawhalechina/agentic-rl-lab" target="_blank" rel="noopener">agentic-rl-lab</a>。`,
       "about.p2": `目前我在 <strong>西安电子科技大学</strong> 攻读博士学位，同时在 <strong>Emotion Machine Lab</strong> 做研究，负责开发者增长与开源社区运营。此前我曾在 <strong>西湖大学 AGI Lab</strong> 担任研究助理——一作论文 <a href="https://aclanthology.org/2026.findings-acl.983/" target="_blank" rel="noopener"><em>Hard to Read, Easy to Jailbreak</em></a> 发表于 <strong>Findings of ACL 2026</strong>——也曾在 <strong>云栖工程研究院</strong> 工作。`,
       "chip.1": "Agentic RL", "chip.2": "LLM 后训练", "chip.3": "AI 智能体", "chip.4": "多模态安全",
@@ -143,6 +149,7 @@
     );
     try { localStorage.setItem(LANG_KEY, lang); } catch (_) { /* ignore */ }
     updateSceneBtn();
+    document.dispatchEvent(new Event("site-language-change"));
   };
 
   const savedLang = (() => {
@@ -193,19 +200,21 @@
       history.replaceState(null, "", id);
     });
   });
-  const sections = navLinks
+  const sections = [...new Set(navLinks
     .map((a) => document.querySelector(a.getAttribute("href")))
-    .filter(Boolean);
+    .filter(Boolean))];
   if (sections.length) {
-    const spy = new IntersectionObserver((entries) => {
-      for (const en of entries) {
-        if (!en.isIntersecting) continue;
-        navLinks.forEach((a) =>
-          a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id)
-        );
-      }
+    const spy = new IntersectionObserver(() => {
+      const current = sections.filter(section => section.getBoundingClientRect().top <= innerHeight * 0.45).pop() || sections[0];
+      navLinks.forEach(link => {
+        const active = link.hash === "#" + current.id;
+        link.classList.toggle("active", active);
+        if (active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
     }, { rootMargin: "-35% 0px -55% 0px" });
-    sections.forEach((s) => spy.observe(s));
+    sections.forEach(s => spy.observe(s));
+    spy.observe(document.getElementById("rollouts"));
   }
 
   /* ---------- 4. draggable notes wall ---------- */
@@ -376,7 +385,14 @@
   }
 
   if (sceneBtn) {
-    sceneBtn.addEventListener("click", () => applyScene(scene === "xmas" ? "daily" : "xmas", true));
+    sceneBtn.addEventListener("click", () => {
+      const switchScene = () => applyScene(scene === "xmas" ? "daily" : "xmas", true);
+      if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.startViewTransition(switchScene);
+      } else {
+        switchScene();
+      }
+    });
   }
   applyScene(scene, false);
 
