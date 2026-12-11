@@ -161,10 +161,57 @@
   );
 
   const finePointer = window.matchMedia("(pointer: fine)").matches;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* The same portrait travels between two slots that keep their layout size. */
+  const masthead = document.querySelector(".masthead");
+  const portraitSource = masthead.querySelector(".signature-portrait");
+  const portraitDock = document.querySelector(".profile-portrait");
+  const portrait = portraitSource.querySelector("img");
+  let portraitFrame = 0;
+
+  function positionPortrait() {
+    portraitFrame = 0;
+    const source = portraitSource.getBoundingClientRect();
+    const dock = portraitDock.getBoundingClientRect();
+    const headerBottom = masthead.getBoundingClientRect().bottom;
+    const landingTop = headerBottom + source.height * 2;
+    const travel = Math.min(200, innerHeight * .22);
+    const arrival = 1 - (dock.top - landingTop) / travel;
+    // On narrow screens the profile scrolls away again beneath the sticky header.
+    const departure = (dock.top - source.top) / (headerBottom - source.top);
+    const t = Math.max(0, Math.min(1, arrival, departure));
+    const progress = motionPreference.matches ? Number(t >= .5) : t * t * (3 - 2 * t);
+
+    const slot = progress === 1 ? portraitDock : portraitSource;
+    if (portrait.parentElement !== slot) slot.append(portrait);
+    portraitSource.parentElement.style.setProperty("--portrait-shift", -progress);
+    if (progress === 0 || progress === 1) {
+      portrait.style.removeProperty("transform");
+      return;
+    }
+
+    // Aim for the point where the moving profile meets the portrait.
+    const targetY = Math.max(headerBottom, Math.min(dock.top, landingTop));
+    const x = (dock.left - source.left) * progress;
+    const y = (targetY - source.top) * progress;
+    const scale = 1 + (dock.width / source.width - 1) * progress;
+    portrait.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  }
+
+  function schedulePortrait() {
+    if (!portraitFrame) portraitFrame = requestAnimationFrame(positionPortrait);
+  }
+  const portraitResize = new ResizeObserver(schedulePortrait);
+  [masthead, portraitDock, document.getElementById("rollouts")].forEach(el => portraitResize.observe(el));
+  window.addEventListener("scroll", schedulePortrait, { passive: true });
+  window.addEventListener("resize", schedulePortrait);
+  window.addEventListener("pageshow", schedulePortrait);
+  motionPreference.addEventListener("change", schedulePortrait);
+  positionPortrait();
 
   /* ---------- 1. spotlight follows the mouse ---------- */
-  if (finePointer && !reducedMotion) {
+  if (finePointer && !motionPreference.matches) {
     const spot = document.querySelector(".spotlight");
     let raf = null;
     window.addEventListener("mousemove", (e) => {
@@ -196,7 +243,7 @@
       const t = id && document.querySelector(id);
       if (!t) return;
       e.preventDefault();
-      t.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      t.scrollIntoView({ behavior: motionPreference.matches ? "auto" : "smooth", block: "start" });
       history.replaceState(null, "", id);
     });
   });
