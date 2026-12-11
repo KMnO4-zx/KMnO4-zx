@@ -318,7 +318,9 @@ body.xmas .scene-toggle { color: var(--accent); border-color: rgba(255, 209, 102
   width: 100%;
   height: 100%;
   font-family: var(--mono);
-  /* Keep the moving glyphs clearest in the margins and quiet behind the copy. */
+}
+body:not(.xmas) .ascii-ocean canvas {
+  /* Fade the whales behind the copy in the daily scene. */
   --text-edge: calc(max(0px, (100% - var(--page-max)) / 2) + var(--page-inset));
   mask-image: linear-gradient(to right, #000, rgb(0 0 0 / .22) var(--text-edge),
     rgb(0 0 0 / .22) calc(100% - var(--text-edge)), #000);

@@ -31,8 +31,8 @@
   <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/wght-italic.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5/index.css" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=29">
-  <link rel="stylesheet" href="rollout.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="rollout.css?v=15">
 </head>
 <body id="top">
   <div class="spotlight" aria-hidden="true"></div>
@@ -43,8 +43,8 @@
   <header class="masthead">
     <div class="page-shell mast-inner">
       <a href="#top" class="site-signature" aria-label="KMnO4-zx">
-        <img src="image/avatar.jpg" alt="" width="36" height="36">
-        <span>KMnO4-zx</span>
+        <span class="signature-portrait"><img src="image/avatar.jpg" alt="" width="36" height="36"></span>
+        <span class="signature-name">KMnO4-zx</span>
       </a>
       <nav class="mast-nav" aria-label="Sections">
         <a class="nav-link" href="#about" data-i18n="nav.about">About</a>
@@ -99,22 +99,23 @@
                 <button type="button" class="next-token"><span aria-hidden="true">→</span></button>
               </div>
             </div>
-            <div class="reward-pane">
-              <div class="reward-head">
-                <h3 data-i18n="hero.reward">Reward</h3>
-                <span class="reward-caption"></span>
-                <div class="reward-mean"><span data-i18n="hero.mean">Batch mean</span> <output class="reward-total mono">—</output></div>
-              </div>
-              <div class="reward-detail"></div>
-            </div>
           </aside>
           <svg class="sample-thread" aria-hidden="true"></svg>
         </div>
+        <section class="reward-pane" aria-labelledby="reward-title" hidden>
+          <div class="reward-head">
+            <h2 id="reward-title" data-i18n="hero.reward">Reward</h2>
+            <span class="reward-caption"></span>
+            <div class="reward-mean"><span data-i18n="hero.mean">Batch mean</span> <output class="reward-total mono">—</output></div>
+          </div>
+          <div class="reward-detail"></div>
+        </section>
       </div>
     </section>
     <div class="page-shell layout">
     <aside class="sidebar">
       <div class="sidebar-top">
+        <span class="profile-portrait" aria-hidden="true"></span>
         <h2 class="name">不要葱姜蒜</h2>
         <p class="role" data-i18n="role">Open-source Developer <span class="amp">&</span> Researcher</p>
         <p class="tagline" data-i18n="tagline">I study how LLM agents learn to act — Agent RL, post-training, and agentic systems. Along the way I build open-source things that people actually use.</p>
@@ -375,9 +376,9 @@
 
   <script src="ascii-whale.js?v=8"></script>
   <script src="ascii-xmas.js?v=15"></script>
-  <script src="main.js?v=40"></script>
+  <script src="main.js?v=41"></script>
   <script src="rollout-model.js?v=5"></script>
   <script src="rollout-chart.js?v=5"></script>
-  <script src="rollout-hero.js?v=9"></script>
+  <script src="rollout-hero.js?v=11"></script>
 </body>
 </html>

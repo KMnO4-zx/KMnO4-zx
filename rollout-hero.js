@@ -10,6 +10,7 @@
   const narrow = matchMedia('(max-width: 740px)');
   const letters = ['A', 'B', 'C', 'D'];
   const replayInterval = 45_000;
+  const ghostInterval = 160;
   const locale = () => document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
   const strings = {
     en: {
@@ -39,7 +40,7 @@
   let batch, lang, copy, lanes, duration;
   let elapsed = 0, since = null, timer, lineFrame;
   let running = false, visible = false, selected = 0, pinned = null;
-  let inspectIndex = 0, lastCompleted = -1, lastGhost = -1;
+  let inspectIndex = 0, lastCompleted = -1;
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -52,19 +53,29 @@
   const rewardCaption = get('.reward-caption');
   const rewardTotal = get('.reward-total');
   get('.reward-detail').replaceChildren(rewardList);
-  const rewardRows = letters.map(letter => {
+  const rewardRows = letters.map((letter, index) => {
     const row = el('div', 'reward-row');
     row.dataset.lane = letter;
-    const summary = el('h4', 'reward-summary');
+    const heading = el('h3');
+    const pick = el('button', 'reward-pick');
+    pick.type = 'button';
+    pick.setAttribute('aria-controls', 'rollout-' + letter);
+    pick.onclick = () => {
+      choose(index);
+      const lane = lanes[index];
+      lane.host.scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth', block: 'nearest' });
+      if (narrow.matches) lane.select.focus({ preventScroll: true });
+    };
     const title = el('span', 'reward-title');
     const score = el('span', 'reward-score mono');
     const status = el('span', 'reward-status');
     status.setAttribute('aria-hidden', 'true');
-    summary.append(el('span', 'reward-letter mono', letter), title, score, status);
+    pick.append(el('span', 'reward-letter', letter), title, score, status);
+    heading.append(pick);
     const list = el('ul', 'reward-checks');
-    row.append(summary, list);
+    row.append(heading, list);
     rewardList.append(row);
-    return { row, summary, title, score, status, list, checks: [] };
+    return { row, pick, title, score, status, list, checks: [] };
   });
 
   function prepareRewards() {
@@ -87,17 +98,19 @@
     lastCompleted = -1;
   }
   function noise(text, salt) {
-    const latin = 'eanoirslcmuvxz';
-    const han = '云木文山川知日月石言';
     return Array.from(text, (char, i) => {
-      const alphabet = /\p{Script=Han}/u.test(char) ? han : /[A-Za-z]/.test(char) ? latin : '';
-      if (!alphabet) return char;
-      const glyph = alphabet[(salt * 7 + char.codePointAt(0) + i * 3) % alphabet.length];
+      let alphabet;
+      if (/\p{Script=Han}/u.test(char)) alphabet = '云木文山川知日月石言';
+      else if (/[A-Za-z]/.test(char)) alphabet = 'eanoirslcmuvxz';
+      else if (/\d/.test(char)) alphabet = '0123456789';
+      else return char;
+      const glyph = alphabet[(salt * 3 + char.codePointAt(0) + i * 3) % alphabet.length];
       return /[A-Z]/.test(char) ? glyph.toUpperCase() : glyph;
     }).join('');
   }
   function makeLane(route, index) {
     const host = el('article', 'stream-lane');
+    host.id = 'rollout-' + letters[index];
     host.style.setProperty('--row', index + 2);
     const meta = el('div', 'lane-meta');
     const select = el('button', 'lane-pick', 'Rollout ' + letters[index]);
@@ -141,7 +154,6 @@
       }
       const span = el('span', 'piece', word);
       span.dataset.word = i;
-      span.dataset.ghost = noise(word, i + index);
       unit.append(span);
       words.push(span);
       offset += token.length;
@@ -193,7 +205,7 @@
     point.setAttribute('r', '2.2');
     group.append(branch, curve, point);
     return {host, select, status, monitor, counter, words, links, times, plot, inspector, group, branch, curve, point,
-      restingStep: bestBranch(route.steps), count: 0, last: -1, shown: null, evaluation: null};
+      restingStep: bestBranch(route.steps), count: 0, last: -1, ghostTick: -1, shown: null, evaluation: null};
   }
 
   function bestBranch(steps) {
@@ -284,7 +296,7 @@
         sum += result.reward;
         if (state === 'pass') achieved++;
       }
-      view.summary.setAttribute('aria-label', 'Rollout ' + letters[i] + ' · ' + view.title.textContent + ' · ' + description);
+      view.pick.setAttribute('aria-label', copy.follow + ' ' + letters[i] + ' · ' + view.title.textContent + ' · ' + description);
       view.checks.forEach(({item, mark}, j) => {
         const check = result?.checks[j];
         item.dataset.state = !check ? 'pending' : check.pass ? 'pass' : 'miss';
@@ -301,7 +313,6 @@
 
   function paint() {
     let completed = 0;
-    const ghostTick = Math.floor(elapsed / 160);
     lanes.forEach((lane, i) => {
       const limit = lane.words.length, old = lane.count;
       while (lane.count < limit && lane.times[lane.count] <= elapsed) lane.count++;
@@ -314,9 +325,11 @@
         lane.words[lane.count]?.classList.add('frontier');
         lane.links.forEach(({link, i}) => link.classList.toggle('pending', i >= lane.count));
       }
-      if (ghostTick !== lastGhost) {
-        for (let n = lane.count; n < Math.min(limit, lane.count + 4); n++) {
-          lane.words[n].dataset.ghost = noise(lane.words[n].textContent, n + ghostTick);
+      const ghostTick = Math.floor(elapsed / ghostInterval + i / lanes.length);
+      if (ghostTick !== lane.ghostTick) {
+        lane.ghostTick = ghostTick;
+        for (let n = lane.count; n < limit; n++) {
+          lane.words[n].dataset.ghost = noise(lane.words[n].textContent, n + i + ghostTick);
         }
       }
       const done = lane.count === limit;
@@ -332,7 +345,6 @@
       lane.counter.textContent = done ? '✓' : lane.count + '/' + limit;
       lane.monitor.style.setProperty('--progress', 100 * lane.count / limit + '%');
     });
-    lastGhost = ghostTick;
     if (completed === lanes.length) running = false;
     lanes.forEach(paintInspector);
     paintReward(completed);
@@ -360,11 +372,12 @@
     timer = setTimeout(schedule, running ? 32 : replayInterval - elapsed);
   }
   function tint() {
-    for (const lane of lanes) {
+    lanes.forEach((lane, i) => {
       const color = getComputedStyle(lane.host).getPropertyValue('--lane-color');
       lane.plot.style.setProperty('--lane-color', color);
       lane.group.style.color = color;
-    }
+      rewardRows[i].row.style.setProperty('--lane-color', color);
+    });
     get('.parallel-watch').style.setProperty('--current-lane', lanes[selected].group.style.color);
   }
   function choose(index, word = null) {
@@ -377,6 +390,7 @@
       lane.group.classList.toggle('traced', i === selected);
       lane.select.setAttribute('aria-pressed', String(i === selected));
       lane.monitor.setAttribute('aria-pressed', String(i === selected));
+      rewardRows[i].pick.setAttribute('aria-pressed', String(i === selected));
     });
     tint();
     schedule();
@@ -396,13 +410,13 @@
     watch.hidden = false;
     watch.setAttribute('aria-label', lang === 'zh' ? '四段并行生成进度' : 'Four parallel rollouts');
     get('.analysis-rail').hidden = false;
+    get('.reward-pane').hidden = false;
     get('.studio-actions').hidden = false;
     duration = Math.max(...lanes.map(lane => lane.times[lane.times.length - 1]));
     elapsed = complete ? duration : 0;
     running = autoplay && !complete;
     pinned = null;
     prepareRewards();
-    lastGhost = -1;
     prev.setAttribute('aria-label', copy.prior);
     next.setAttribute('aria-label', copy.next);
     prev.title = copy.prior;
@@ -438,5 +452,5 @@
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     schedule();
-  }).observe(studio);
+  }).observe(root);
 })();
